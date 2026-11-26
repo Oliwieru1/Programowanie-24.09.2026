@@ -1,25 +1,55 @@
-# Program C++: Przetwarzanie i Sortowanie Danych z Pliku
+Logger – C++
+Opis projektu
 
-Prosty program w języku C++, który odczytuje dane osób z pliku tekstowego, ogranicza je do maksymalnie 30 rekordów, sortuje alfabetycznie według nazwiska, a następnie zapisuje posortowaną listę do nowego pliku.
+Program przedstawia prosty logger napisany w języku C++, wykorzystujący szablony funkcji oraz przeciążanie funkcji.
 
-## 🛠️ Funkcjonalności
-- **Wczytywanie z pliku (`dane.txt`)**: Odczytuje strukturę danych składającą się z imienia, nazwiska oraz numeru.
-- **Limit rekordów**: Obsługuje maksymalnie do 30 rekordów (zabezpieczenie tablicy).
-- **Zliczanie**: Zlicza i informuje, ile rekordów udało się poprawnie wczytać.
-- **Sortowanie alfabetyczne**: Porządkuje tablicę obiektów rosnąco według nazwiska.
-- **Zapis do pliku (`wynik.txt`)**: Zapisuje gotowy, posortowany wynik do pliku wyjściowego.
+Logger umożliwia wypisywanie różnych typów danych:
 
-## 📂 Struktura danych (`struct osoba`)
-Każdy rekord składa się z:
-- `imie` (typ `string`)
-- `nazwisko` (typ `string`)
-- `nr` (typ `int`)
+Zwykłych typów, np. int, double.
+Kontenerów vector.
+Kontenerów queue.
+Wykorzystane elementy C++
+Templates – szablony funkcji pozwalające obsługiwać różne typy danych.
+Function overloading – przeciążanie funkcji logger() w zależności od przekazanego argumentu.
+STL – wykorzystanie kontenerów vector oraz queue.
+Pętla for – wypisywanie elementów wektora.
+Pętla while – wypisywanie elementów kolejki.
+Działanie programu
 
-## 📝 Wymagany format pliku wejściowego (`dane.txt`)
-Plik `dane.txt` powinien znajdować się w tym samym folderze co program. Dane powinny być oddzielone spacjami (każda osoba w nowej linii):
+Program zawiera trzy przeciążenia funkcji logger():
 
-```text
-Jan Kowalski 15
-Anna Nowak 8
-Piotr Zieliński 22
-Katarzyna Wiśniewska 3
+logger(T x) – wypisuje zwykłe zmienne.
+logger(vector<T> v) – wypisuje wszystkie elementy wektora.
+logger(queue<T> q) – wypisuje wszystkie elementy kolejki.
+Przykład użycia
+cpp
+vector<int> v = {1, 2, 3};
+
+queue<int> q;
+q.push(4);
+q.push(5);
+q.push(6);
+
+logger(10);
+logger(3.14);
+logger(v);
+logger(q);
+
+Wynik działania
+text
+10
+3.14
+1 2 3
+4 5 6
+
+Kompilacja
+
+Program wymaga kompilatora obsługującego C++11 lub nowszy.
+
+bash
+g++ main.cpp -o logger
+./logger
+
+Podsumowanie
+
+Projekt pokazuje zastosowanie szablonów i przeciążania funkcji w C++. Dzięki temu jedna nazwa funkcji logger() może obsługiwać różne typy danych i kontenery.
