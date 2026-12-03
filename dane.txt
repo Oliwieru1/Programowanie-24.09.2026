@@ -1,4 +1,5 @@
-Jan Kowalski 15
-Anna Nowak 8
-Piotr Zieliński 22
-Katarzyna Wiśniewska 3
+Jan Kowalski 2ATI 5
+Anna Nowak 1BTI 12
+Piotr Zielinski 2ATI 18
+Kasia Adamczyk 1BTI 1
+Marek Wisniewski 2ATI 22
