@@ -1,80 +1,167 @@
 #include <iostream>
 #include <fstream>
+#include <vector>
 #include <string>
-#include <algorithm>
 
 using namespace std;
 
-// Definicja struktury przechowuj¹cej dane osoby
-struct osoba {
+class Uczen {
+public:
     string imie;
     string nazwisko;
-    int nr;
+    string nazwaKlasy;
+    int numer;
+
+    // 1. Wczytaj z pliku (1 uczen)
+    bool wczytaj(ifstream& plik) {
+        if (plik >> imie >> nazwisko >> nazwaKlasy >> numer) {
+            return true;
+        }
+        return false;
+    }
+
+    // 2. Zapisz do pliku
+    void zapisz(ofstream& plik) {
+        plik << imie << " " << nazwisko << " " << nazwaKlasy << " " << numer << endl;
+    }
+
+    // 3. Wypisz
+    void wypisz() {
+        cout << "  " << numer << ". " << imie << " " << nazwisko << " (" << nazwaKlasy << ")" << endl;
+    }
 };
 
-// Funkcja wczytuje dane z pliku "dane.txt" do tablicy (maksymalnie 30 rekordów) i zwraca ich liczbê
-int wczytajZPliku(osoba tab[], int maxRozmiar) {
-    ifstream plik("dane.txt"); // Otwieramy plik do odczytu
-    if (!plik.is_open()) {
-        cout << "Nie uda³o siê otworzyæ pliku: dane.txt" << endl;
-        return 0;
+class Klasa {
+public:
+    string nazwa;
+    vector<Uczen> uczniowie;
+    int rozmiar = 0; // na poczatku 0
+
+    // 1. Sortuj wg nazwisk (zwykle sortowanie babelkowe)
+    void sortuj() {
+        for (int i = 0; i < rozmiar - 1; i++) {
+            for (int j = 0; j < rozmiar - 1; j++) {
+                if (uczniowie[j].nazwisko > uczniowie[j + 1].nazwisko) {
+                    Uczen pom = uczniowie[j];
+                    uczniowie[j] = uczniowie[j + 1];
+                    uczniowie[j + 1] = pom;
+                }
+            }
+        }
     }
 
-    int licznik = 0;
-    // Wczytujemy dane dopóki nie przekroczymy limitu i plik ma kolejne rekordy
-    while (licznik < maxRozmiar && plik >> tab[licznik].imie >> tab[licznik].nazwisko >> tab[licznik].nr) {
-        licznik++;
+    // 2. Wypisz
+    void wypisz() {
+        cout << "=== Klasa: " << nazwa << " (liczba uczniow: " << rozmiar << ") ===" << endl;
+        for (int i = 0; i < rozmiar; i++) {
+            uczniowie[i].wypisz();
+        }
+        cout << endl;
     }
 
-    plik.close(); // Zamykamy plik po zakoñczeniu wczytywania
-    return licznik; // Zwracamy ile rekordów faktycznie wczytano
-}
-
-// Funkcja sortuje tablicê alfabetycznie wed³ug nazwiska
-void sortujPoNazwisku(osoba tab[], int rozmiar) {
-    sort(tab, tab + rozmiar, [](const osoba& a, const osoba& b) {
-        return a.nazwisko < b.nazwisko; // Porównujemy dwa nazwiska
-    });
-}
-
-// Funkcja zapisuje posortowan¹ tablicê do pliku "wynik.txt"
-void zapiszDoPliku(const osoba tab[], int rozmiar) {
-    ofstream plik("wynik.txt"); // Otwieramy plik do zapisu
-    if (!plik.is_open()) {
-        cout << "Nie uda³o siê otworzyæ pliku do zapisu: wynik.txt" << endl;
-        return;
+    // 3. Wczytaj korzystajaca z uczen.wczytaj
+    bool wczytaj(ifstream& plik) {
+        Uczen u;
+        if (u.wczytaj(plik)) {
+            nazwa = u.nazwaKlasy;
+            uczniowie.push_back(u);
+            rozmiar++;
+            return true;
+        }
+        return false;
     }
 
-    // Zapisujemy ka¿dy element tablicy do pliku w nowej linii
-    for (int i = 0; i < rozmiar; ++i) {
-        plik << tab[i].imie << " " << tab[i].nazwisko << " " << tab[i].nr << "\n";
+    // 4. Zapisz do pliku cala klase
+    void zapisz(ofstream& plik) {
+        for (int i = 0; i < rozmiar; i++) {
+            uczniowie[i].zapisz(plik);
+        }
+    }
+};
+
+class Szkola {
+public:
+    vector<Klasa> klasy;
+
+    // 1. Sortuj wg nazw klas (zwykle sortowanie babelkowe)
+    void sortuj() {
+        for (int i = 0; i < klasy.size() - 1; i++) {
+            for (int j = 0; j < klasy.size() - 1; j++) {
+                if (klasy[j].nazwa > klasy[j + 1].nazwa) {
+                    Klasa pom = klasy[j];
+                    klasy[j] = klasy[j + 1];
+                    klasy[j + 1] = pom;
+                }
+            }
+        }
     }
 
-    plik.close(); // Zamykamy plik wynikowy
-}
+    // 2. Wypisz
+    void wypisz() {
+        for (int i = 0; i < klasy.size(); i++) {
+            klasy[i].wypisz();
+        }
+    }
+
+    // 3. Wczytaj z pliku (korzysta z klasa.wczytaj)
+    void wczytaj(string nazwaPliku) {
+        ifstream plik(nazwaPliku);
+        if (!plik.is_open()) {
+            cout << "Blad otwarcia pliku!" << endl;
+            return;
+        }
+
+        while (true) {
+            Klasa temp;
+            // Jesli nie ma juz kogo wczytac z pliku, przerywamy petle
+            if (!temp.wczytaj(plik)) {
+                break;
+            }
+
+            // Sprawdzamy, czy taka klasa juz istnieje w szkole
+            bool znaleziono = false;
+            for (int i = 0; i < klasy.size(); i++) {
+                if (klasy[i].nazwa == temp.nazwa) {
+                    // Dodajemy wczytanego ucznia do istniejacej klasy
+                    klasy[i].uczniowie.push_back(temp.uczniowie[0]);
+                    klasy[i].rozmiar++;
+                    znaleziono = true;
+                    break;
+                }
+            }
+
+            // Jesli takiej klasy jeszcze nie bylo, dodajemy ja do szkoly
+            if (!znaleziono) {
+                klasy.push_back(temp);
+            }
+        }
+
+        plik.close();
+    }
+
+    // 4. Zapisz do pliku
+    void zapisz(string nazwaPliku) {
+        ofstream plik(nazwaPliku);
+        for (int i = 0; i < klasy.size(); i++) {
+            klasy[i].zapisz(plik);
+        }
+        plik.close();
+    }
+};
 
 int main() {
-    const int MAX_REKORDOW = 30;
-    osoba tablica[MAX_REKORDOW];
+    Szkola szkola;
 
-    // Wczytanie danych z pliku "dane.txt" i zliczenie rekordów
-    int liczbaRekordow = wczytajZPliku(tablica, MAX_REKORDOW);
-    cout << "Wczytano rekordow z pliku dane.txt: " << liczbaRekordow << endl;
+    szkola.wczytaj("uczniowie.txt");
+    szkola.sortuj();
 
-    // Jeœli wczytano jakiekolwiek dane, sortujemy je i zapisujemy
-    if (liczbaRekordow > 0) {
-        sortujPoNazwisku(tablica, liczbaRekordow); // Sortowanie alfabetyczne
-        zapiszDoPliku(tablica, liczbaRekordow);    // Zapis do wynik.txt
-        cout << "Posortowane dane zostaly zapisane do pliku wynik.txt." << endl;
-
-        // Wyœwietlenie posortowanej listy w konsoli
-        cout << "\nPosortowana lista:\n";
-        for (int i = 0; i < liczbaRekordow; ++i) {
-            cout << i + 1 << ". " << tablica[i].imie << " " << tablica[i].nazwisko << " (Nr: " << tablica[i].nr << ")" << endl;
-        }
-    } else {
-        cout << "Brak danych do przetworzenia. Upewnij siê, ¿e plik 'dane.txt' istnieje i zawiera dane." << endl;
+    // Sortujemy uczniow w kazdej klasie
+    for (int i = 0; i < szkola.klasy.size(); i++) {
+        szkola.klasy[i].sortuj();
     }
+
+    szkola.wypisz();
+    szkola.zapisz("wynik.txt");
 
     return 0;
 }
